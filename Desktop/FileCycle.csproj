@@ -2,7 +2,7 @@
  <PropertyGroup>
   <UseWPF>true</UseWPF>
   <UseWindowsForms>true</UseWindowsForms>
-  <OutputType>WinExe</OutputType>
+  <OutputType>WinExe</OutputType><ApplicationIcon>FileCycle.ico</ApplicationIcon>
   <ApplicationManifest>app.manifest</ApplicationManifest>
  </PropertyGroup>
  <ItemGroup>
@@ -12,3 +12,4 @@
   <Using Include="System.IO"/>
  </ItemGroup>
 </Project>
+
