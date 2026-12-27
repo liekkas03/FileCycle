@@ -35,7 +35,7 @@ internal static class RecycleBin
                     op.DeleteItem(item,sink);
                     op.PerformOperations();
                     if(op.GetAnyOperationsAborted()||!sink.Recycled||File.Exists(path))
-                        throw new IOException("Recycle not confirmed / 送回收站未确认");
+                        throw new IOException("Recycle not confirmed / 送回收站未确认 "+sink.Info+" exists="+File.Exists(path));
                 }finally{Marshal.ReleaseComObject(op);Marshal.ReleaseComObject(item);}
             }catch(Exception ex){error=ex;}
         });
@@ -57,13 +57,13 @@ public interface IProgressSink
 [ComVisible(true),ClassInterface(ClassInterfaceType.None)]
 public sealed class RecycleGuard(Action verify):IProgressSink
 {
-    public bool Recycled;
+    public bool Recycled; public string Info="";
     public void PreDeleteItem(uint f,nint a)
     {
-        if((f&0x80)==0) throw new COMException("Recycling unavailable",unchecked((int)0x80004004));
+        Info=$"Pre 0x{f:x}";if((f&0x80)==0) throw new COMException("Recycling unavailable",unchecked((int)0x80004004));
         verify();
     }
-    public void PostDeleteItem(uint f,nint a,int hr,nint b)=>Recycled=hr==0&&b!=0;
+    public void PostDeleteItem(uint f,nint a,int hr,nint b){Info+=$" Post 0x{f:x} HR 0x{hr:x} item {b!=0}";Recycled=hr>=0 && (f&0x80)!=0 && b!=0;}
     public void StartOperations(){}public void FinishOperations(int hr){}
     public void PreRenameItem(uint f,nint a,nint b){}public void PostRenameItem(uint f,nint a,nint b,int hr,nint c){}
     public void PreMoveItem(uint f,nint a,nint b,nint c){}public void PostMoveItem(uint f,nint a,nint b,nint c,int hr,nint d){}
@@ -71,3 +71,5 @@ public sealed class RecycleGuard(Action verify):IProgressSink
     public void PreNewItem(uint f,nint a,nint b){}public void PostNewItem(uint f,nint a,nint b,nint c,uint attr,int hr,nint d){}
     public void UpdateProgress(uint total,uint done){}public void ResetTimer(){}public void PauseTimer(){}public void ResumeTimer(){}
 }
+
+

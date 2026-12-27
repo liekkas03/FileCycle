@@ -85,6 +85,37 @@ public class Workflow:IDisposable
         try{Index.Scan(new());Assert.ThrowsAny<Exception>(()=>Moves.Preview(db.Files[e.Path],ActionKind.Archive,new()));}
         finally{File.SetAttributes(e.Path,FileAttributes.Normal);}
     }
+    [Fact] public async Task WatcherDebounceAndReconcile()
+    {
+        using var monitor=new MonitorSet();
+        monitor.Reset([Inbox]);var path=Add();
+        await Task.Delay(300);
+        Assert.False(monitor.Take(out _));
+        string[]? paths=null;
+        for(int i=0;i<65;i++){
+            await Task.Delay(100);
+            if(monitor.Take(out paths))break;
+        }
+        Assert.Contains(path,paths!);Index.Scan(new Job(),paths);
+        Assert.Single(db.Files);monitor.Force();
+        Assert.True(monitor.Take(out var full));Assert.Null(full);
+    }
+    [Fact] public void RecycleGuardRefusesNonRecyclable()
+    {
+        var guard=new RecycleGuard(()=>throw new Exception("must not run"));
+        Assert.Throws<COMException>(()=>guard.PreDeleteItem(0,0));
+        Assert.False(guard.Recycled);
+    }
+    [Fact] public void RecycleGeneratedFixtureOnRequest()
+    {
+        if(Environment.GetEnvironmentVariable("FILECYCLE_TEST_RECYCLE")!="1")return;
+        var e=Discover();
+        Moves.Execute(Moves.Preview(e,ActionKind.Quarantine,new()),new());
+        var staged=db.History.Single();
+        Moves.Execute(Moves.Undo(staged,new(),true),new());
+        Assert.False(File.Exists(staged.Target));
+        Assert.Equal(Phase.Complete,db.History.Last().State);
+    }
     [Fact] public void CrashAfterRenameAndAmbiguousCopy()
     {
         var e=Discover();var p=Moves.Preview(e,ActionKind.Archive,new());db.Log(p);
