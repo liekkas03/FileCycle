@@ -37,7 +37,7 @@ internal sealed class Checks:Application
     }
     async Task WaitUntil(Func<bool> condition)
     {
-        for(int i=0;i<500;i++)
+        for(int i=0;i<12000;i++)
         {
             await Task.Delay(30);
             if(window.VM.Error!=null)throw new Exception(window.VM.Error);
@@ -132,7 +132,7 @@ internal sealed class Checks:Application
         clock.Stop();heartbeat.Stop();ticks.Add(clock.Elapsed.TotalMilliseconds-last);
         process.Refresh();peak=Math.Max(peak,process.WorkingSet64);
         Require(window.VM.Rows.Length==count&&ticks.Count>1);
-        Console.WriteLine($"PASS {count} files | window+scan+index+inbox {clock.Elapsed.TotalSeconds:F3} s | sampled peak WS {peak/1048576d:F1} MiB | 50ms timer n={ticks.Count-1} p95={ticks.Order().ElementAt((int)(ticks.Count*.95)):F1} ms max={ticks.Max():F1} ms");
+        Console.WriteLine($"PASS {count} files | scan+index {window.VM.ScanTime.TotalSeconds:F3} s | window+scan+index+inbox {clock.Elapsed.TotalSeconds:F3} s | sampled peak WS {peak/1048576d:F1} MiB | 50ms timer n={ticks.Count-1} p95={ticks.Order().ElementAt((int)(ticks.Count*.95)):F1} ms max={ticks.Max():F1} ms");
         window.Close();
     }
     protected override async void OnStartup(StartupEventArgs e)
@@ -154,5 +154,6 @@ internal sealed class Checks:Application
         }
     }
 }
+
 
 

@@ -33,7 +33,7 @@ public sealed class ShellModel(string home):INotifyPropertyChanged,IDisposable
     public Row[] Rows=[],Filtered=[],Upcoming=[],Duplicates=[];
     public long[] Categories=new long[6];
     public long Total,ExpiredBytes,Savings,ArchiveBytes,BinBytes;
-    public int Expired;
+    public int Expired; public TimeSpan ScanTime {get;private set;}
     public Operation[] History=[];
     readonly MonitorSet monitor=new();
     public bool Monitoring=true;
@@ -112,8 +112,8 @@ public sealed class ShellModel(string home):INotifyPropertyChanged,IDisposable
     void ScanFiles(Job job,string[]? paths)
     {
         var catalog=new Catalog(Db);
-        if(catalog.Scan(job,paths)>0){Duplicates=[];Savings=0;}
-        skipped=catalog.Skipped;warning??=catalog.LastError;
+        var timer=System.Diagnostics.Stopwatch.StartNew();if(catalog.Scan(job,paths)>0){Duplicates=[];Savings=0;}
+        ScanTime=timer.Elapsed;skipped=catalog.Skipped;warning??=catalog.LastError;
         if(Monitoring)AutoArchive(job);
     }
     void AutoArchive(Job job)
@@ -196,3 +196,4 @@ public sealed class ShellModel(string home):INotifyPropertyChanged,IDisposable
     }
     public void Dispose(){monitor.Dispose();store?.Dispose();}
 }
+
