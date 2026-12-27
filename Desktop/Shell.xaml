@@ -1,7 +1,7 @@
 <Window x:Class="FileCycle.Shell" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="FileCycle" Width="1160" Height="780" MinWidth="950" MinHeight="620" WindowStartupLocation="CenterScreen"
  Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
- <Grid>
+ <Grid Background="{DynamicResource Canvas}">
   <Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
   <Border Background="#122439" Padding="16,28,16,20">
    <DockPanel>
@@ -36,3 +36,4 @@
   </Grid>
  </Grid>
 </Window>
+

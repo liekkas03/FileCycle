@@ -1,4 +1,6 @@
 <Solution>
+ <Folder Name="/Desktop/" />
+ <Project Path="Checks/Checks.csproj" />
  <Project Path="Core/Core.csproj" />
  <Project Path="Desktop/FileCycle.csproj" />
  <Project Path="Tests/Tests.csproj" />

@@ -179,7 +179,7 @@ public partial class Shell:Window
         }
         panel.Children.Add(Columns(1.24,types,Card(decisions)));
         var recent=Stack(Split(Text(T("最近发现","Recently added"),17,"Ink",true),Btn(T("打开收件箱  →","View inbox  →"),()=>VM.Go(Page.Inbox))));
-        foreach(var row in VM.Rows.Take(4))
+        foreach(var row in VM.Rows.Take(3))
         {
             var top=Split(Text(row.Name,14,"Ink",true),Text(row.Size+"      "+row.Modified,13,"Muted"));
             top.Margin=new(0,15,0,3);recent.Children.Add(top);
@@ -188,3 +188,4 @@ public partial class Shell:Window
         panel.Children.Add(Card(recent));return Scroll(panel);
     }
 }
+
