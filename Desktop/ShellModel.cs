@@ -210,7 +210,7 @@ public sealed class ShellModel(string home) : INotifyPropertyChanged, IDisposabl
         finally
         {
             current = null; stop = null; Busy = false; Changed(nameof(Busy)); Changed(nameof(IsIdle)); Changed(nameof(Paused));
-            if (snapshot) Refresh?.Invoke();
+            Refresh?.Invoke();
         }
     }
     public void Dispose() { monitor.Dispose(); store?.Dispose(); }

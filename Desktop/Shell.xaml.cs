@@ -30,7 +30,7 @@ public partial class Shell : Window
         Loaded += async (_, _) => { Render(); await VM.Start(); if (!test) timer.Start(); };
         Closing += (_, e) =>
         {
-            if (!quitting && !test && VM.Settings.Tray) { Hide(); e.Cancel = true; return; }
+            if (!quitting && !test && VM.Ready && VM.Settings.Tray) { Hide(); e.Cancel = true; return; }
             if (VM.Busy) { e.Cancel = true; VM.Cancel(); quitting = true; return; }
             timer.Stop(); tray?.Dispose(); VM.Dispose();
         };
@@ -97,7 +97,11 @@ public partial class Shell : Window
         App.Theme(VM.Settings.Dark);
         Pause.Content = T("暂停", "Pause"); Cancel.Content = T("取消", "Cancel");
         Message.Foreground = B(VM.Error == null ? "Muted" : "Amber");
-        if (!VM.Ready) return;
+        if (!VM.Ready)
+        {
+            if(VM.Error!=null)Body.Content=Card(Stack(Text(T("无法打开本地索引","Cannot open local index"),18,"Amber",true,12),Wrap(VM.Error)));
+            return;
+        }
         if (tray != null)
         {
             tray.ContextMenuStrip?.Dispose();

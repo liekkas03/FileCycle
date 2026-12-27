@@ -62,7 +62,7 @@ public partial class Shell
         {
             if (!VM.IsIdle) return;
             VM.Search = search.Text; VM.Filter = filter.SelectedIndex; VM.Order = order.SelectedIndex; VM.Offset = 0;
-            await VM.Query(); Render();
+            await VM.Query();
         }
         search.KeyDown += (_, e) => { if (e.Key == Key.Enter) Query(); };
         filter.SelectionChanged += (_, _) => Query(); order.SelectionChanged += (_, _) => Query();

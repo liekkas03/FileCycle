@@ -47,7 +47,11 @@ public record Entry(string Path, Stamp Mark, DateTime Found, bool Pinned = false
     {
         var rule = settings.Rules.FirstOrDefault(r => r.Matches(this));
         if (Pinned || settings.Excluded.Contains(Paths.Key(Path))) return (rule, null);
-        DateTime? due = rule is null ? null : (rule.Modified ? Mark.Modified : Found).AddDays(rule.Days);
+        DateTime? due = null;
+        if(rule!=null){
+            var start=rule.Modified ? Mark.Modified : Found;
+            if(start<=DateTime.MaxValue.AddDays(-rule.Days))due=start.AddDays(rule.Days);
+        }
         return (rule, due == null || ExtensionUntil > due ? ExtensionUntil : due);
     }
     public Entry Extend(Settings settings, DateTime now, int days)

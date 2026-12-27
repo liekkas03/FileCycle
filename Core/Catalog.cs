@@ -81,6 +81,19 @@ public sealed class Catalog(Store db)
         foreach (var path in removed.ToArray())
             if (db.Config.Roots.Any(root => Paths.Under(path, root)) && !db.Config.Excluded.Contains(Paths.Key(path)) &&
                (File.Exists(path) || !Directory.Exists(Path.GetPathRoot(path)))) removed.Remove(path);
+        // Carry retention across a rename only when the old directory entry disappeared.
+        if (removed.Count>0 && changed.Count>0)
+        {
+            var previous=new Dictionary<(string,DateTime),Entry>();
+            foreach(var path in removed)
+                if (db.Files.TryGetValue(path,out var e) && e.Mark.Links==1)
+                    previous[(e.Mark.Id,e.Mark.Created)]=e;
+            for(int i=0;i<changed.Count;i++){
+                var e=changed[i];
+                if(e.Mark.Links==1 && previous.TryGetValue((e.Mark.Id,e.Mark.Created),out var old))
+                    changed[i]=old with {Path=e.Path,Mark=e.Mark,Hash=null};
+            }
+        }
         job.Check();
         db.Apply(changed, removed);
         return changed.Count + removed.Count;

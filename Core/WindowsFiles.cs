@@ -34,11 +34,20 @@ public static class Paths
     public static string Watch(string path, Store store)
     {
         path = Local(Path.TrimEndingDirectorySeparator(path));
-        if (Forbidden.Append(store.Home).Append(store.Archive).Any(p => Under(path, p) || Under(p, path)))
+        if (Forbidden.Any(p => Under(path, p)) ||
+            new[]{store.Home,store.Archive}.Any(p => Under(path, p) || Under(p, path)))
             throw new IOException($"Protected folder / 受保护的目录 {path}");
         Check(path);
+        if (!Directory.Exists(path)) throw new IOException("Select a folder / 请选择文件夹");
+        var canonical = new StringBuilder(32768);
+        var length = GetLongPathNameW(@"\\?\" + path, canonical, canonical.Capacity);
+        if (length==0 || length>=canonical.Capacity ||
+            !string.Equals(canonical.ToString(),@"\\?\" + path,StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Use the full folder name / 请使用完整目录名");
         return path;
     }
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
+    static extern uint GetLongPathNameW(string path,StringBuilder result,int capacity);
     public static bool Skip(string path, Store store) => Forbidden.Any(p => Under(path, p)) ||
         Under(path, store.Home) || Under(path, store.Archive) || Path.GetFileName(path).StartsWith('$') ||
         Path.GetFileName(path).Equals("System Volume Information", StringComparison.OrdinalIgnoreCase);

@@ -81,6 +81,16 @@ public class Workflow : IDisposable
         Assert.False(Moves.Active(done));
     }
     [Fact]
+    public void PinnedFileSurvivesRename()
+    {
+        var e=Discover();
+        db.Apply([e with {Pinned=true}]);
+        string path=Path.Combine(Inbox,"renamed.zip");
+        File.Move(e.Path,path);Index.Scan(new());Restart();
+        Assert.True(db.Files[path].Pinned);
+        Assert.Equal(e.Found,db.Files[path].Found);
+    }
+    [Fact]
     public void DoNotMoveLastDuplicate()
     {
         string a = Add(), b = Add("keep.zip"); Index.Scan(new());
